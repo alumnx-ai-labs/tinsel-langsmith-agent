@@ -18,7 +18,8 @@ accounts and two API keys.
   - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
   - Then open a new terminal and check with `uv --version`.
 - **A LangSmith API key**: sign up at https://smith.langchain.com, then
-  Settings, then API Keys, then create a key.
+  Settings, then API Keys, then create a key. Choose **Personal Access Token**
+  as the key type. "Tracing Only" keys are write-only and cannot run the agent.
 - **A Google Gemini API key**: https://aistudio.google.com/apikey, then Create
   API key. The agent uses a Gemini model (`gemini-3.1-flash-lite`); the free tier
   has rate limits.
@@ -31,7 +32,16 @@ cd tinsel
 uv sync
 ```
 
-### 3. Add your keys
+### 3. Check the install (optional)
+
+```bash
+uv run mda build
+```
+
+This compiles the agent into `.mda/build` and needs no keys. It only proves the
+code is fine, not that the agent can reply.
+
+### 4. Add your keys
 
 `.env` is not in the repo on purpose (it holds secrets), so create it from the
 template:
@@ -50,7 +60,7 @@ LANGSMITH_API_KEY=your-langsmith-key
 GOOGLE_API_KEY=your-gemini-key
 ```
 
-### 4. Talk to the agent
+### 5. Talk to the agent
 
 Pick one. Run these from the project folder.
 
@@ -59,20 +69,24 @@ uv run mda dev     # opens LangSmith Studio in your browser (chat + see every to
 uv run mda chat    # or chat right in the terminal
 ```
 
+**On Windows, start the server with colors off**, or it may crash on startup:
+
+```powershell
+$env:LOG_COLOR="false"; uv run mda dev     # PowerShell
+```
+
+```bash
+LOG_COLOR=false uv run mda dev             # Git Bash
+```
+
 - With `mda dev`, keep the terminal open while you use Studio. The local server
   runs at http://localhost:2024. If the browser does not open, use the Studio
   link printed in the terminal. Saving `.env` reloads the keys.
+- The first start can take a couple of minutes. Wait for the "Studio UI" line.
+- If Studio says "Failed to fetch", your browser is blocking it from reaching
+  your local server. See Troubleshooting below.
 - Try the prompts in "Try these" below.
 - Stop with `Ctrl+C`.
-
-### 5. Check the setup without keys (optional)
-
-```bash
-uv run mda build
-```
-
-This compiles the agent into `.mda/build` and needs no keys. It only proves the
-code is fine, not that the agent can reply.
 
 ### 6. Hosting it on LangSmith (optional, later)
 
@@ -104,6 +118,10 @@ plan. Only run it when you mean to.
   key is in `.env`.** An older `mda dev` is probably still running on port 2024
   with the old key. Stop every `mda dev` terminal (Ctrl+C), check that nothing
   is left with `netstat -ano | findstr :2024`, then start one `mda dev` again.
+- **A reply fails with `404 NOT_FOUND ... model ... no longer available`.**
+  Google retires Gemini model names over time. Open `agent.py`, change the
+  `model="google_genai:..."` string to a current Gemini model, and save. Free-tier
+  quotas are per model, so a `429` on one model may not affect another.
 - `uv: command not found`: reinstall uv and open a new terminal.
 - Studio opens but replies fail: `GOOGLE_API_KEY` is empty or wrong in `.env`.
 - `mda dev` or `mda deploy` complains about LangSmith: check `LANGSMITH_API_KEY`.
@@ -118,7 +136,8 @@ plan. Only run it when you mean to.
 - What is waiting on the returns desk?
 
 Demo orders: TT-1001, TT-1002, TT-1003, TT-1004, TT-1009. "Today" is fixed at
-2024-12-09 in `constants.py`, as in the course demo.
+2024-12-09 in `constants.py` so the demo orders always line up (for example, the
+dollhouse is past the 30-day return window).
 
 ## Files
 
@@ -146,4 +165,4 @@ Demo orders: TT-1001, TT-1002, TT-1003, TT-1004, TT-1009. "Today" is fixed at
 - The model is set in `agent.py`. Change the string to use another provider and
   add that provider's key to `.env`.
 - The schedule has no `deliver_to`, because that posts to Slack. Add one when you add a
-  Slack channel (`channels/slack.py`, shown in the course deck).
+  Slack channel (`channels/slack.py`).
