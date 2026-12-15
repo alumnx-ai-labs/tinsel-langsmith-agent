@@ -10,7 +10,7 @@ from tools.store import (
 
 agent = define_deep_agent(
     name="tinsel",
-    model="anthropic:claude-sonnet-5-5",
+    model="google_genai:gemini-3.1-flash-lite",
     tools=[lookup_order, check_inventory, issue_refund, list_return_requests],
     middleware=[log_tool_calls],
 )

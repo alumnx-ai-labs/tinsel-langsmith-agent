@@ -7,7 +7,7 @@ It runs with no Slack. Chat with it in the terminal or in LangSmith Studio.
 
 ## Run it (step by step)
 
-You do not need Claude Code or any AI coding tool. You need a terminal, two
+You do not need any AI coding tool. You need a terminal, two
 accounts and two API keys.
 
 ### 1. Prerequisites
@@ -19,8 +19,9 @@ accounts and two API keys.
   - Then open a new terminal and check with `uv --version`.
 - **A LangSmith API key**: sign up at https://smith.langchain.com, then
   Settings, then API Keys, then create a key.
-- **An Anthropic API key**: https://console.anthropic.com, then API Keys.
-  The agent uses a Claude model, and this is a paid API.
+- **A Google Gemini API key**: https://aistudio.google.com/apikey, then Create
+  API key. The agent uses a Gemini model (`gemini-3.1-flash-lite`); the free tier
+  has rate limits.
 
 ### 2. Get the code and install
 
@@ -46,7 +47,7 @@ Open `.env` and fill in:
 
 ```
 LANGSMITH_API_KEY=your-langsmith-key
-ANTHROPIC_API_KEY=your-anthropic-key
+GOOGLE_API_KEY=your-gemini-key
 ```
 
 ### 4. Talk to the agent
@@ -85,10 +86,27 @@ plan. Only run it when you mean to.
 
 ### Troubleshooting
 
+- **Windows: `mda dev` crashes with `ConsoleRenderer ... requires the colorama
+  package` / `Unable to configure formatter 'simple'`.** The local server's
+  colored logs need a package that is missing. Turn colors off and run again:
+  - PowerShell: `$env:LOG_COLOR="false"; uv run mda dev`
+  - Git Bash: `LOG_COLOR=false uv run mda dev`
+  - The first start can take a couple of minutes while it installs
+    dependencies. Wait for the "Studio UI" line.
+- **Studio says "Failed to initialize Studio / Failed to fetch" while the
+  terminal shows the server running.** The browser is blocking the https Studio
+  page from reaching `127.0.0.1`. In Chrome or Edge, click the lock icon next to
+  the address bar, open Site settings, and set "Local network access" (or
+  "Insecure content") to Allow for smith.langchain.com, then reload. Also pause
+  ad blockers or Brave Shields for that page. You can test the server directly
+  at http://127.0.0.1:2024/ok, which should show `{"ok":true,...}`.
+- **Studio says "API key required for ChatGoogleGenerativeAI" even though the
+  key is in `.env`.** An older `mda dev` is probably still running on port 2024
+  with the old key. Stop every `mda dev` terminal (Ctrl+C), check that nothing
+  is left with `netstat -ano | findstr :2024`, then start one `mda dev` again.
 - `uv: command not found`: reinstall uv and open a new terminal.
-- Studio opens but replies fail: `ANTHROPIC_API_KEY` is empty or wrong in `.env`.
+- Studio opens but replies fail: `GOOGLE_API_KEY` is empty or wrong in `.env`.
 - `mda dev` or `mda deploy` complains about LangSmith: check `LANGSMITH_API_KEY`.
-- `OPENAI_API_KEY` may appear in an older `.env`. This agent does not use it.
 
 ## Try these
 
